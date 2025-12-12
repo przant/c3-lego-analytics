@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  database:
+    build: ./database
+    container_name: c3-lego-db
+    image: c3-lego-db:latest
+    
+    # Environment variables
+    environment:
+      POSTGRES_DB: lego
+      POSTGRES_USER: researcher
+      POSTGRES_PASSWORD: lego_demo_2024
+      # Optional tuning for development
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.utf8"
+    
+    # Port mapping (host:container)
+    ports:
+      - "5432:5432"
+    
+    # Named volume for data persistence
+    volumes:
+      - lego-data:/var/lib/postgresql/data
+    
+    # Health check configuration
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U researcher -d lego"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits (optional - adjust based on workload)
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+volumes:
+  lego-data:
+    name: c3-lego-data
+    driver: local
